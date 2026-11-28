@@ -869,8 +869,8 @@ details.method .card { margin-top: 10px; }
     <p>On a phone or tablet you can put this page on your Home Screen. It then opens from its own icon like an app, with no
       address bar. Nothing is installed from an app store.</p>
     <ul>
-      <li><b>iPhone or iPad (Safari):</b> tap <span class="hs-key" role="img" aria-label="the three-line button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7H20M4 12H16M4 17H11"/></svg></span> in the address bar, then Share <span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></span>. On older iPhones, Share is at the bottom of the screen. Then tap
-        Add to Home Screen (if you don't see it, tap View More first, or scroll down), then Add.</li>
+      <li><b>iPhone or iPad (Safari):</b> tap <span class="hs-key" role="img" aria-label="the three-line button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7H20M4 12H16M4 17H11"/></svg></span> in the address bar, then Share <span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></span>. On older iPhones, Share is at the bottom of the screen. Then tap <span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 8.5v7M8.5 12h7"/></svg></span>
+        Add to Home Screen, <b>not</b> <span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 3.5h10v17l-5-4-5 4z"/></svg></span> Add to “Home” or Add to Bookmarks (if you don't see it, tap View More first, or scroll down), then Add.</li>
       <li><b>Android (Chrome):</b> tap <span class="hs-key" role="img" aria-label="the three-dot button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span> at the top right of Chrome, then Add to Home screen or
         Install app.</li>
     </ul>
@@ -2081,6 +2081,10 @@ details.method .card { margin-top: 10px; }
   // three-line button in the address bar, Share, and Chrome's three dots. A drawn button that stands in for words has a
   // spoken name (role=img); Share's icon only repeats the word beside it, so screen readers skip it.
   const SHARE = '<span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></span>', DOTS = '<span class="hs-key" role="img" aria-label="the three-dot button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span>', LINES = '<span class="hs-key" role="img" aria-label="the three-line button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7H20M4 12H16M4 17H11"/></svg></span>';
+  // Safari's share sheet (Josh, 11/28/2026): Add to Home Screen, a plus in a box, sits in a list under a bookmark button that
+  // Safari labels with the last bookmark folder (Add to "Home", Add to Bookmarks) and that only saves a bookmark, so the step
+  // shows the right icon and names the wrong one. Both only repeat the words beside them, so screen readers skip them.
+  const PLUS = '<span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 8.5v7M8.5 12h7"/></svg></span>', MARK = '<span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 3.5h10v17l-5-4-5 4z"/></svg></span>';
   if (inApp) {
     lead.textContent = `To add this app to your phone, open this page in ${ios ? "Safari" : "Chrome"} first.`;
     how.hidden = true;
@@ -2089,9 +2093,11 @@ details.method .card { margin-top: 10px; }
     steps.innerHTML = (safari
       ? `<li>Tap ${LINES} in Safari's address bar.
            <span class="a2hs-old">Older iPhones: tap Share ${SHARE} at the bottom of the screen instead, then go to step 3.</span></li>
-         <li>Tap Share ${SHARE}.</li>`
-      : `<li>Tap the Share button ${SHARE} in the address bar or the menu.</li>`) +
-      "<li>Tap Add to Home Screen. If you don't see it, tap View More first, or scroll down.</li><li>Tap Add.</li>";
+         <li>Tap Share ${SHARE}.</li>
+         <li>Tap ${PLUS} Add to Home Screen, <b>not</b> ${MARK} Add to “Home” or Add to Bookmarks. If you don't see it, tap View More first, or scroll down.</li>`
+      : `<li>Tap the Share button ${SHARE} in the address bar or the menu.</li>
+         <li>Tap ${PLUS} Add to Home Screen. If you don't see it, tap View More first, or scroll down.</li>`) +
+      "<li>Tap Add.</li>";
   } else {
     steps.innerHTML = `<li>Tap ${DOTS} at the top right of Chrome.</li><li>Tap Add to Home screen or Install app.</li><li>Tap Add or Install.</li>`;
   }
