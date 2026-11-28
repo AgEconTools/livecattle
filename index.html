@@ -20,6 +20,17 @@
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- On a phone's Home Screen the page opens like an app (HOME_SCREEN_STANDARD.md, the project lead, 11/2026): its own
+     short name under the icon, no browser bar, MSU maroon while it starts on Android. The manifest comes from the export. -->
+<!-- The manifest for the region this visit opens (?region= in the address, else the last one used), written into the
+     page before the browser reads it: an iPhone keeps the first manifest it finds, so a link swapped later is too late. An
+     icon added on Nebraska then opens Nebraska. The page keeps it in step when the region changes (setRegion) for
+     Android. HS_REGIONS lists the regions with a manifest (the export stops if the data has one it lacks). -->
+<script>(() => { const HS_REGIONS = ["us", "5area", "ne", "iamn", "sc"]; let r = "5area"; try { r = (new URLSearchParams(location.search).get("region") || localStorage.getItem("fedcattle.region") || "5area").toLowerCase(); } catch (e) { /* the default */ } if (!HS_REGIONS.includes(r)) r = "5area"; const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest-" + r + ".webmanifest"; document.head.appendChild(l); })();</script>
+<meta name="apple-mobile-web-app-title" content="Live Cattle">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5d1725" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6e1d2e" media="(prefers-color-scheme: dark)">
 <!-- Visit counts: GoatCounter, no cookies and no personal data. It skips localhost. -->
 <!-- Pinned to GoatCounter's versioned script with its integrity hash (security review, 11/25/2026): the browser
      refuses the file if it ever changes, so no outside code can run here. The Watchdog checks the hash daily. -->
@@ -222,6 +233,41 @@ tr.thin td, td.thinchg { background: var(--warn-bg); }
         color: var(--warn-ink); border-left: 4px solid var(--warn-line); border-radius: 6px; padding: 10px 12px;
         font-size: 14px; font-weight: 600; }
 .warn::before { content: "⚠"; }
+/* "Use this tool like an app" tip (HOME_SCREEN_STANDARD.md, the project lead, 11/2026): a small card at the top of the
+   page on phones and tablets, never a pop-up. Its rules are in the script at the end. */
+.a2hs { position: relative; margin: 0 0 22px; padding: 4px 4px 4px 14px; border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 14px; line-height: 1.45; }
+.a2hs[hidden], .a2hs [hidden] { display: none; }
+.a2hs p { margin: 0; }
+/* one line on most phones (the project lead, 11/28/2026: a slimmer card, so the page's first numbers stay on screen; "app" and "phone",
+   words producers use, not "Home Screen") */
+.a2hs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 36px; }
+.a2hs-row p { font-weight: 600; }
+.a2hs-how { all: unset; cursor: pointer; color: var(--line-1); text-decoration: underline; font-weight: 600; padding: 3px 0; }
+.a2hs-add { all: unset; cursor: pointer; background: var(--accent); color: var(--accent-ink); font-weight: 600; padding: 6px 14px; border-radius: 999px; }
+.a2hs-how:focus-visible, .a2hs-add:focus-visible, .a2hs-x:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.a2hs ol { margin: 4px 10px 8px 0; padding-left: 22px; }
+.a2hs li + li { margin-top: 4px; }
+.a2hs-old { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.a2hs-x { all: unset; cursor: pointer; margin-left: auto; width: 32px; height: 36px; display: grid; place-items: center;
+  border-radius: 50%; color: var(--muted); font-size: 22px; line-height: 1; }
+.a2hs-x:hover { color: var(--ink); background: var(--accent-soft); }
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+/* a button's icon drawn as a small outlined pill, so the steps show what to look for on screen; not ".key", the chart legend's swatch class, which drew these as a bare line (11/28/2026) */
+.hs-key { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9em; height: 1.55em; padding: 0 .3em;
+  box-sizing: border-box; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .14); vertical-align: -0.4em; margin: 0 .1em; }
+.hs-key .ic { vertical-align: 0; }
+@media print { .a2hs { display: none; } }
+/* "New data is out" (HOME_SCREEN_STANDARD.md, 11/2026): shown when the visitor comes back to a page left open and newer
+   data has been published since it loaded. Never reloads by itself: a reload would wipe anything typed on the page. */
+.fresh { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 22px; padding: 8px 14px; border-radius: 8px;
+  background: var(--accent-soft); color: var(--ink); border-left: 4px solid var(--accent); font-size: 14px; font-weight: 600; }
+.fresh[hidden] { display: none; }
+.fresh button { all: unset; cursor: pointer; background: var(--accent); color: var(--accent-ink); padding: 4px 14px; border-radius: 999px; }
+.fresh button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media print { .fresh { display: none; } }
+main:focus { outline: none; }   /* the tip's ✕ moves focus to main */
 .stale-row { padding-block: 14px 0; }
 .state-note { padding-block: 14px 0; }
 .state-note p { margin: 0; max-width: 70ch; font-size: 14px; line-height: 1.5; color: var(--ink-2);
@@ -584,8 +630,20 @@ details.method .card { margin-top: 10px; }
 
 <!-- the panels are p-<tab> and the tab ids aren't address names, so a #week address never jumps past the masthead;
      data: data/fed.json (tools/export_fedcattle.py) -->
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
   <noscript><p class="warn">This page needs JavaScript to show the prices.</p></noscript>
+  <!-- Home Screen (HOME_SCREEN_STANDARD.md, the project lead, 11/2026): the "New data is out" note, and the tip, shown by
+       the script at the end on phones and tablets only, never once the page is opened from the Home Screen -->
+  <p class="fresh" id="fresh" role="status" hidden><span>New data is out.</span><button type="button" id="fresh-go">Refresh</button></p>
+  <aside class="a2hs" id="a2hs" aria-labelledby="a2hs-lead" hidden>
+    <div class="a2hs-row">
+      <p id="a2hs-lead">Add this app to your phone.</p>
+      <button type="button" class="a2hs-add" id="a2hs-add" hidden>Add to Home Screen</button>
+      <button type="button" class="a2hs-how" id="a2hs-how" aria-expanded="false" aria-controls="a2hs-steps">Show me how</button>
+      <button type="button" class="a2hs-x" id="a2hs-close" aria-label="Close this tip">&times;</button>
+    </div>
+    <ol id="a2hs-steps" hidden></ol>
+  </aside>
   <section class="panel" id="p-fweek" role="tabpanel" aria-labelledby="t-fweek">
     <div>
       <h2 class="sr-only">Fed cattle prices by week</h2>
@@ -807,6 +865,15 @@ details.method .card { margin-top: 10px; }
           carcasses, negotiated sales. It is national: the region picked doesn't change it.</li>
       </ul>
     </details>
+    <h2>Put this app on your phone</h2>
+    <p>On a phone or tablet you can put this page on your Home Screen. It then opens from its own icon like an app, with no
+      address bar. Nothing is installed from an app store.</p>
+    <ul>
+      <li><b>iPhone or iPad (Safari):</b> tap <span class="hs-key" role="img" aria-label="the three-line button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7H20M4 12H16M4 17H11"/></svg></span> in the address bar, then Share <span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></span>. On older iPhones, Share is at the bottom of the screen. Then tap
+        Add to Home Screen (if you don't see it, tap View More first, or scroll down), then Add.</li>
+      <li><b>Android (Chrome):</b> tap <span class="hs-key" role="img" aria-label="the three-dot button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span> at the top right of Chrome, then Add to Home screen or
+        Install app.</li>
+    </ul>
     <div class="legal">
       <a class="home" href="https://extension.msstate.edu" aria-label="Mississippi State University Extension"><svg class="logo logo-light" viewBox="0 0 617 116" width="300" height="56" role="img" aria-label="Mississippi State University Extension" focusable="false"><g><path fill="#5D1725" d="M108.7,41.7c6.3,2.4,12.2,5.4,17.7,9l-4,8.7l4.8,15.5c-3.6-2.4-7.4-4.5-10.7-6.2l0,8.5c-2.5-1.5-5.1-2.8-7.9-4 v3.6l3.8,5.7v7.9H87V67.1c-0.9-0.1-1.8-0.2-2.8-0.3l-9.9,15.6l-9.9-15.6c-0.9,0.1-1.9,0.2-2.8,0.3v23.3H36.3v-7.9l3.8-5.7v-3.6 c-2.8,1.2-5.4,2.6-7.9,4v-8.5c-3.3,1.7-7,3.8-10.7,6.2l4.8-15.5l-4-8.7c5.4-3.6,11.4-6.6,17.7-9v-1.9l-3.8-6v-7.6h23.8l9.2,14.3 c1.7-0.1,3.4-0.2,5-0.2c1.7,0,3.4,0.1,5,0.2l9.2-14.3h23.8v7.6l-3.8,6V41.7z"/><path fill="#FEFEFE" d="M40,44.5c-5.2,2-10,4.4-14.4,7.2l3.5,7.6L26,69.2c2-1.2,4.1-2.3,6.2-3.3V51.2c2.4-1.2,5.9-3,7.9-3.8V44.5z"/><path fill="#FEFEFE" d="M74.4,63.5c13.3,0,27.4,3.4,39.5,9.4V52.8c-12.1-6.3-26.2-9.7-39.5-9.7c-13.3,0-27.4,3.5-39.5,9.7V73 C47,66.9,61.1,63.5,74.4,63.5z"/><path fill="#FEFEFE" d="M108.7,44.5c5.2,2,10,4.4,14.4,7.2l-3.5,7.6l3.1,9.9c-2-1.2-4.1-2.3-6.2-3.3V51.2c-2.4-1.2-5.9-3-7.9-3.8V44.5 z"/><g><path fill="#5D1725" d="M66.9,50.4c-0.8,0.1-1.6,0.2-2.5,0.2v-1.7l-2.7,0.4v9.6c0,0,1.2-0.2,1.2-0.2v2.5c-1.9,0.2-3.8,0.6-5.6,0.9 v-2.5l1.2-0.2c0,0,0-9.6,0-9.6l-2.6,0.5V52c-0.8,0.2-1.6,0.4-2.4,0.6v-4.2c4.4-1.1,8.9-1.9,13.3-2.2V50.4z M51.6,52.5 c-1,0.3-2.1,0.6-3.1,0.9v-1.1l-4.4,1.5v3.3c0,0,4.1-1.5,5.7-2l1.8,1.2v4.7L49,64.3c-1.9,0.6-3.8,1.3-5.7,2 c-0.7-0.5-1.5-0.9-2.2-1.4v-1.8c1-0.4,2-0.8,3-1.2v1.7l0.4-0.2c1.2-0.5,4-1.4,4-1.4v-4.2c0,0-4.1,1.4-5.8,2.1l-1.6-1.1V55l2.4-3.4 c1.9-0.7,3.8-1.4,5.7-2c0.8,0.5,1.6,1,2.3,1.6V52.5z M93.1,52.3c-0.8-0.2-1.6-0.4-2.4-0.5V50L88,49.5v9.6c0,0,1.2,0.2,1.2,0.2v2.5 c-1.9-0.3-3.8-0.6-5.6-0.8v-2.5l1.2,0.1c0,0,0-9.6,0-9.6l-2.7-0.3v1.7c-0.8-0.1-1.6-0.1-2.5-0.2v-4.2c4.5,0.3,9,1,13.4,2V52.3z M99.6,52.4v3.6c0,0,2.8,0.9,4.1,1.4v2.2c-1.2-0.5-4.1-1.4-4.1-1.4V62l4.4,1.5v-1.1c1,0.4,2,0.8,3,1.2v3.6 c-3.8-1.6-7.7-2.9-11.7-4v-2.5l1.2,0.3c0,0,0-9.6,0-9.6c0,0-1.2-0.3-1.2-0.3v-2.5c4,1,7.9,2.4,11.7,4V56c-1-0.4-2-0.8-3-1.2v-0.9 C104,53.9,99.6,52.4,99.6,52.4z M73.2,49c0,0-1.6,4.6-1.6,4.6l3.2,0L73.2,49z M80.5,60.8c-1.8-0.1-3.6-0.2-5.4-0.2V58l1.2,0 c0,0-0.8-2.3-0.8-2.3l-4.8,0.1l-0.8,2.3c0,0,1.2,0,1.2,0v2.5c-1.7,0.1-3.4,0.2-5.1,0.3v-2.5l1.2-0.1c0,0,4.4-12.4,4.4-12.4 c1.1,0,2.3,0,3.5,0l4.2,12.3c0,0,0.9,0.1,1.3,0.1V60.8z"/></g></g><g><path fill="#5D1725" d="M177,61.8h-7.6v4.7h7.3V70h-7.3v5.7h7.6v3.6h-11.7V58.2H177V61.8z"/><path fill="#5D1725" d="M186.7,68.1l-6.3-10h4.9l3.7,6.5l3.9-6.5h4.9l-6.5,10l7.2,11.2h-4.8l-4.7-7.7l-4.9,7.7h-4.9L186.7,68.1z"/><path fill="#5D1725" d="M208.3,79.3h-4.1V61.8h-4.7v-3.6H213v3.6h-4.7V79.3z"/><path fill="#5D1725" d="M227.8,61.8h-7.6v4.7h7.3V70h-7.3v5.7h7.6v3.6h-11.7V58.2h11.7V61.8z"/><path fill="#5D1725" d="M232.3,79.3V57.7h2.8L248,72.4V58.2h4.1v21.5h-2.8L236.4,65v14.3H232.3z"/><path fill="#5D1725" d="M269.9,60.2l-2.1,2.8c-1-1.1-2.2-1.7-3.4-1.7c-0.8,0-1.5,0.2-2.1,0.7c-0.6,0.5-0.9,1-0.9,1.7 c0,0.6,0.2,1,0.7,1.4c0.4,0.4,1.3,0.8,2.5,1.2c2.3,0.8,3.8,1.7,4.6,2.5c1,1,1.5,2.4,1.5,4.1c0,2.1-0.7,3.7-2.1,5 c-1.4,1.3-3.1,1.9-5.3,1.9c-3,0-5.4-1.3-7.3-4l2.7-2.6c1,1.9,2.5,2.8,4.4,2.8c1,0,1.7-0.3,2.4-0.8c0.6-0.6,0.9-1.3,0.9-2.1 c0-0.8-0.3-1.4-0.8-1.8c-0.3-0.2-0.7-0.4-1.2-0.7c-0.6-0.3-1.3-0.6-2.1-0.9c-1.9-0.7-3.3-1.5-4-2.3c-0.8-0.9-1.2-2-1.2-3.4 c0-1.8,0.6-3.2,1.9-4.4c1.2-1.2,2.8-1.8,4.7-1.8C266,57.8,268.1,58.6,269.9,60.2z"/><path fill="#5D1725" d="M278.8,58.2v21.1h-4.1V58.2H278.8z"/><path fill="#5D1725" d="M283.1,68.6c0-3,1.1-5.6,3.3-7.7c2.2-2.1,4.9-3.2,8-3.2c3.2,0,5.8,1.1,8,3.2c2.2,2.1,3.3,4.7,3.3,7.8 c0,3.1-1.1,5.7-3.3,7.9c-2.2,2.1-4.9,3.2-8.1,3.2c-2.8,0-5.3-0.9-7.4-2.7C284.3,74.9,283.1,72.1,283.1,68.6z M287.3,68.6 c0,2.1,0.7,3.8,2.1,5.2c1.4,1.4,3,2.1,5,2.1c1.9,0,3.6-0.7,5-2.1c1.4-1.4,2.1-3.2,2.1-5.2c0-2-0.7-3.7-2.1-5.1 c-1.4-1.4-3-2.1-5-2.1c-1.9,0-3.6,0.7-5,2.1C288,65,287.3,66.7,287.3,68.6z"/><path fill="#5D1725" d="M309.9,79.3V57.7h2.8l12.9,14.7V58.2h4.1v21.5h-2.8L314,65v14.3H309.9z"/></g><g><path fill="#5D1725" d="M178.8,48.6v-8.8l-4.2,7.7l-4.2-7.7v8.8l1.3,0.9v2.6h-6.7v-2.6l1.3-0.9V36.1l-1.3-0.9v-2.6h5.8l3.7,6.9 l3.9-6.9h5.7v2.6l-1.3,0.9v12.5l1.3,0.9v2.6h-6.7v-2.6L178.8,48.6z"/><path fill="#5D1725" d="M194.4,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#5D1725" d="M210.1,35.5l0.3,0.3V38H206v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8L202,40h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L210.1,35.5z"/><path fill="#5D1725" d="M226,35.5l0.3,0.3V38h-4.4v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8l0.1,0.1h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L226,35.5z"/><path fill="#5D1725" d="M236.5,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#5D1725" d="M252.2,35.5l0.3,0.3V38H248v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8L244,40h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L252.2,35.5z"/><path fill="#5D1725" d="M268.1,35.5l0.3,0.3V38H264v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8L260,40h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L268.1,35.5z"/><path fill="#5D1725" d="M278.6,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#5D1725" d="M295.4,35.6l0.3,0.3v6.3l-2.7,2.9l-0.3,0.3h-5.3v3.2l1.5,0.9v2.6h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h11.1 L295.4,35.6z M291.3,37.1l-0.5-0.5h-3.4v4.8h3.4l0.5-0.5V37.1z"/><path fill="#5D1725" d="M312,35.6l0.3,0.3v6.3l-2.7,2.9l-0.3,0.3H304v3.2l1.5,0.9v2.6h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h11.1 L312,35.6z M307.9,37.1l-0.5-0.5H304v4.8h3.4l0.5-0.5V37.1z"/><path fill="#5D1725" d="M321.9,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#5D1725" d="M348,35.5l0.3,0.3V38h-4.4v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8l0.1,0.1h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L348,35.5z"/><path fill="#5D1725" d="M350.4,32.6h15.7v6.2h-3.6v-2.1h-2v12l1.4,0.9v2.6h-7.1v-2.6l1.4-0.9v-12h-2v2.1h-3.6V32.6z"/><path fill="#5D1725" d="M381.4,49.6v2.6h-6.8v-2.6l1.3-0.8l-0.8-2.7h-4.5l-0.9,2.7l1.3,0.8v2.6h-6.5v-2.5l1.3-1l4.7-15.3l0.2-0.7h4.5 l4.7,15.9L381.4,49.6z M374,42.4l-1.1-3.9l-1.2,3.9H374z"/><path fill="#5D1725" d="M379.7,32.6h15.7v6.2h-3.6v-2.1h-2v12l1.4,0.9v2.6H384v-2.6l1.4-0.9v-12h-2v2.1h-3.6V32.6z"/><path fill="#5D1725" d="M397.6,32.6h14.2v6.1h-4.4v-2.1h-4.1v3.7h4.7v3.7h-4.7v4.1h4.1v-1.4h4.4v5.4h-14.2v-2.6l1.4-0.9V36.2l-1.4-0.9 V32.6z"/><path fill="#5D1725" d="M434.1,32.6h6.9v2.7l-1.6,0.9v12.7l-2.7,2.9l-0.3,0.3h-6.9l-3-3.2V36.2l-1.4-0.9v-2.6h6.6v2.5L431,36v11.6 l0.5,0.5h3l0.5-0.5V36l-0.9-0.9V32.6z"/><path fill="#5D1725" d="M450.7,49.5v2.6h-6.6v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h5.9l5.7,10.8v-7.3l-1.2-0.9v-2.6h6.4v2.6l-1.3,0.9v16 h-4.1l-6.2-11.9v8.3L450.7,49.5z"/><path fill="#5D1725" d="M471.2,52.1H464v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#5D1725" d="M483.3,32.6h7.4v2.7l-2,1L484,52.1h-3.8l-4.9-15.9l-1.8-1v-2.7h7.1v2.6l-1.2,0.8l2.6,8.5l2.6-8.5l-1.3-0.8 V32.6z"/><path fill="#5D1725" d="M492.8,32.6h14.2v6.1h-4.4v-2.1h-4.1v3.7h4.7v3.7h-4.7v4.1h4.1v-1.4h4.4v5.4h-14.2v-2.6l1.4-0.9V36.2l-1.4-0.9 V32.6z"/><path fill="#5D1725" d="M525.7,49.6v2.5h-6.5v-2.6l0.9-0.7l-2-4.5h-2.2v4.3l1,0.9v2.5h-6.7v-2.6l1.3-0.9V36.1l-1.3-0.9v-2.6h11l3,3.2 v5.4l-2,2.1l2.3,5.2L525.7,49.6z M519.8,37.1l-0.6-0.5h-3.3v3.8h3.2l0.6-0.7V37.1z"/><path fill="#5D1725" d="M540.8,35.5l0.3,0.3V38h-4.4v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8l0.1,0.1h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L540.8,35.5z"/><path fill="#5D1725" d="M551.3,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#5D1725" d="M553.5,32.6h15.7v6.2h-3.6v-2.1h-2v12l1.4,0.9v2.6h-7.1v-2.6l1.4-0.9v-12h-2v2.1h-3.6V32.6z"/><path fill="#5D1725" d="M580.4,32.6h6.4v2.5l-1.3,1.1l-4.3,8.5v3.9l1.4,0.9v2.6h-7.1v-2.6l1.3-0.9v-3.9l-4.3-8.5l-1.2-1.1v-2.5h6.3 v2.5l-0.8,0.7l2.2,4.2l2.1-4.2l-0.8-0.7V32.6z"/></g><g><polyline fill="#5D1725" points="144.4,17.7 144.4,98.6 147.1,98.6 147.1,17.7 "/></g><g><path fill="#5D1725" d="M593.8,45.3v1.1h-2.2v5.7h-1.4v-5.7h-2.2v-1.1H593.8z M601.1,52.1l-0.3-4c0-0.5,0-1.2,0-1.9h-0.1 c-0.2,0.6-0.4,1.4-0.6,2L599,52h-1.4l-1.2-3.9c-0.1-0.5-0.3-1.3-0.5-1.9h-0.1c0,0.6,0,1.3-0.1,1.9l-0.2,4h-1.3l0.5-6.8h2l1.2,3.3 c0.1,0.5,0.3,1,0.5,1.7h0c0.2-0.6,0.3-1.2,0.5-1.7l1.2-3.4h2l0.5,6.8H601.1z"/></g></svg><svg class="logo logo-dark" viewBox="0 0 617 116" width="300" height="56" role="img" aria-label="Mississippi State University Extension" focusable="false"><g><path fill="#FFFFFF" d="M32.8,53.7v20c12-6,26.1-9.4,39.3-9.4s27.3,3.4,39.3,9.4v-20c-12-6.2-26.1-9.7-39.3-9.7 C59,44,44.8,47.5,32.8,53.7z M49.4,53.4c-1,0.3-2,0.6-3.1,0.9v-1.1L42,54.8v3.3c0,0,4-1.5,5.7-2l1.8,1.2V62l-2.5,3.2 c-1.9,0.6-3.8,1.3-5.7,2c-0.7-0.5-1.5-0.9-2.2-1.4V64c1-0.4,2-0.8,3-1.2v1.7l0.4-0.2c1.2-0.5,4-1.4,4-1.4v-4.2c0,0-4.1,1.4-5.8,2 L39,59.7v-3.9l2.4-3.3c1.9-0.7,3.8-1.4,5.7-2c0.8,0.5,1.6,1,2.3,1.5V53.4z M59.6,50.2v9.6c0,0,1.2-0.2,1.2-0.2v2.5 c-1.9,0.2-3.7,0.6-5.6,0.9v-2.5l1.2-0.2c0,0,0-9.6,0-9.6l-2.6,0.5v1.7c-0.8,0.2-1.6,0.4-2.4,0.6v-4.2c4.4-1.1,8.8-1.8,13.3-2.2v4.2 c-0.8,0.1-1.6,0.2-2.5,0.2v-1.7L59.6,50.2z M93,61.6l1.2,0.3c0,0,0-9.6,0-9.6c0,0-1.2-0.3-1.2-0.3v-2.5c3.9,1,7.9,2.4,11.6,4v3.4 c-1-0.4-2-0.8-3-1.2v-0.9c0,0-4.4-1.5-4.4-1.5v3.5c0,0,2.8,0.9,4.1,1.4v2.2c-1.2-0.5-4.1-1.4-4.1-1.4v3.8l4.4,1.5v-1.1 c1,0.4,2,0.8,3,1.2V68c-3.8-1.6-7.7-2.9-11.6-3.9V61.6z M77.5,47c4.5,0.3,8.9,1,13.3,2v4.2c-0.8-0.2-1.6-0.4-2.4-0.5V51l-2.7-0.5 V60c0,0,1.2,0.2,1.2,0.2v2.5c-1.9-0.3-3.7-0.6-5.6-0.8v-2.5l1.2,0.1c0,0,0-9.6,0-9.6L80,49.7v1.7c-0.8-0.1-1.6-0.1-2.5-0.2V47z M77,59c0,0,0.9,0.1,1.3,0.1v2.5c-1.8-0.1-3.6-0.2-5.4-0.2v-2.5l1.2,0c0,0-0.8-2.3-0.8-2.3l-4.8,0.1L67.7,59c0,0,1.2,0,1.2,0v2.5 c-1.7,0.1-3.4,0.2-5.1,0.3v-2.5l1.2-0.1c0,0,4.4-12.3,4.4-12.3c1.1,0,2.3,0,3.5,0L77,59z"/><path fill="#FFFFFF" d="M122.1,60.6l4.3-9.5c-7.1-5.3-17.8-9.6-17.8-9.6l3.7-6V24.9H85.1l-9.3,14.5c-1.2,0-2.4-0.1-3.7-0.1 c-1.2,0-2.4,0-3.7,0.1l-9.3-14.5H31.9v10.5l3.7,6c0,0-10.7,4.3-17.8,9.6l4.3,9.5l-6.3,20.2c0,0,5.5-3.8,12.2-7.8v8.9 c0,0,3.6-2.3,7-4L32,82.6v10.8h29.9V71.1l10.3,16.3l10.3-16.3v22.3h29.9V82.6l-3.2-4.8c3.5,1.7,7,4,7,4v-8.9 c6.7,4,12.2,7.8,12.2,7.8L122.1,60.6z M114.2,69.6l0,8.5c-2.5-1.5-5.1-2.8-7.9-4v3.6l3.7,5.7v7.8H84.8V68c-0.9-0.1-1.8-0.2-2.8-0.3 l-9.8,15.5l-9.8-15.5c-0.9,0.1-1.8,0.2-2.8,0.3v23.2H34.2v-7.8l3.7-5.7V74c-2.7,1.2-5.4,2.5-7.9,4v-8.5c-3.3,1.7-7,3.8-10.6,6.2 l4.8-15.4l-4-8.7c5.4-3.5,11.4-6.6,17.6-9v-1.9l-3.7-6v-7.6H58l9.2,14.3c1.7-0.1,3.3-0.2,5-0.2c1.7,0,3.3,0.1,5,0.2l9.2-14.3h23.7 v7.6l-3.7,6v1.9c6.2,2.4,12.2,5.4,17.6,9l-4,8.7l4.8,15.4C121.2,73.4,117.5,71.2,114.2,69.6z"/><path fill="#FFFFFF" d="M38,45.4c-5.2,2-9.9,4.4-14.4,7.2l3.4,7.5L23.9,70c2-1.2,4.1-2.2,6.2-3.3V52.1c2.4-1.2,5.9-2.9,7.9-3.7V45.4z" /><polygon fill="#FFFFFF" points="69.3,54.4 72.6,54.4 71,49.9 "/><path fill="#FFFFFF" d="M117.3,60.1l3.4-7.5c-4.5-2.8-9.2-5.2-14.4-7.2v2.9c2,0.8,5.5,2.5,7.9,3.7v14.7c2.1,1,4.2,2.1,6.2,3.3 L117.3,60.1z"/></g><g><path fill="#FFFFFF" d="M177,61.8h-7.6v4.7h7.3V70h-7.3v5.7h7.6v3.6h-11.7V58.2H177V61.8z"/><path fill="#FFFFFF" d="M186.7,68.1l-6.3-10h4.9l3.7,6.5l3.9-6.5h4.9l-6.5,10l7.2,11.2h-4.8l-4.7-7.7l-4.9,7.7h-4.9L186.7,68.1z"/><path fill="#FFFFFF" d="M208.3,79.3h-4.1V61.8h-4.7v-3.6H213v3.6h-4.7V79.3z"/><path fill="#FFFFFF" d="M227.8,61.8h-7.6v4.7h7.3V70h-7.3v5.7h7.6v3.6h-11.7V58.2h11.7V61.8z"/><path fill="#FFFFFF" d="M232.3,79.3V57.7h2.8L248,72.4V58.2h4.1v21.5h-2.8L236.4,65v14.3H232.3z"/><path fill="#FFFFFF" d="M269.9,60.2l-2.1,2.8c-1-1.1-2.2-1.7-3.4-1.7c-0.8,0-1.5,0.2-2.1,0.7c-0.6,0.5-0.9,1-0.9,1.7 c0,0.6,0.2,1,0.7,1.4c0.4,0.4,1.3,0.8,2.5,1.2c2.3,0.8,3.8,1.7,4.6,2.5c1,1,1.5,2.4,1.5,4.1c0,2.1-0.7,3.7-2.1,5 c-1.4,1.3-3.1,1.9-5.3,1.9c-3,0-5.4-1.3-7.3-4l2.7-2.6c1,1.9,2.5,2.8,4.4,2.8c1,0,1.7-0.3,2.4-0.8c0.6-0.6,0.9-1.3,0.9-2.1 c0-0.8-0.3-1.4-0.8-1.8c-0.3-0.2-0.7-0.4-1.2-0.7c-0.6-0.3-1.3-0.6-2.1-0.9c-1.9-0.7-3.3-1.5-4-2.3c-0.8-0.9-1.2-2-1.2-3.4 c0-1.8,0.6-3.2,1.9-4.4c1.2-1.2,2.8-1.8,4.7-1.8C266,57.8,268.1,58.6,269.9,60.2z"/><path fill="#FFFFFF" d="M278.8,58.2v21.1h-4.1V58.2H278.8z"/><path fill="#FFFFFF" d="M283.1,68.6c0-3,1.1-5.6,3.3-7.7c2.2-2.1,4.9-3.2,8-3.2c3.2,0,5.8,1.1,8,3.2c2.2,2.1,3.3,4.7,3.3,7.8 c0,3.1-1.1,5.7-3.3,7.9c-2.2,2.1-4.9,3.2-8.1,3.2c-2.8,0-5.3-0.9-7.4-2.7C284.3,74.9,283.1,72.1,283.1,68.6z M287.3,68.6 c0,2.1,0.7,3.8,2.1,5.2c1.4,1.4,3,2.1,5,2.1c1.9,0,3.6-0.7,5-2.1c1.4-1.4,2.1-3.2,2.1-5.2c0-2-0.7-3.7-2.1-5.1 c-1.4-1.4-3-2.1-5-2.1c-1.9,0-3.6,0.7-5,2.1C288,65,287.3,66.7,287.3,68.6z"/><path fill="#FFFFFF" d="M309.9,79.3V57.7h2.8l12.9,14.7V58.2h4.1v21.5h-2.8L314,65v14.3H309.9z"/></g><g><path fill="#FFFFFF" d="M178.8,48.6v-8.8l-4.2,7.7l-4.2-7.7v8.8l1.3,0.9v2.6h-6.7v-2.6l1.3-0.9V36.1l-1.3-0.9v-2.6h5.8l3.7,6.9 l3.9-6.9h5.7v2.6l-1.3,0.9v12.5l1.3,0.9v2.6h-6.7v-2.6L178.8,48.6z"/><path fill="#FFFFFF" d="M194.4,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#FFFFFF" d="M210.1,35.5l0.3,0.3V38H206v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8L202,40h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L210.1,35.5z"/><path fill="#FFFFFF" d="M226,35.5l0.3,0.3V38h-4.4v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8l0.1,0.1h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L226,35.5z"/><path fill="#FFFFFF" d="M236.5,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#FFFFFF" d="M252.2,35.5l0.3,0.3V38H248v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8L244,40h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L252.2,35.5z"/><path fill="#FFFFFF" d="M268.1,35.5l0.3,0.3V38H264v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8L260,40h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L268.1,35.5z"/><path fill="#FFFFFF" d="M278.6,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#FFFFFF" d="M295.4,35.6l0.3,0.3v6.3l-2.7,2.9l-0.3,0.3h-5.3v3.2l1.5,0.9v2.6h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h11.1 L295.4,35.6z M291.3,37.1l-0.5-0.5h-3.4v4.8h3.4l0.5-0.5V37.1z"/><path fill="#FFFFFF" d="M312,35.6l0.3,0.3v6.3l-2.7,2.9l-0.3,0.3H304v3.2l1.5,0.9v2.6h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h11.1 L312,35.6z M307.9,37.1l-0.5-0.5H304v4.8h3.4l0.5-0.5V37.1z"/><path fill="#FFFFFF" d="M321.9,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#FFFFFF" d="M348,35.5l0.3,0.3V38h-4.4v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8l0.1,0.1h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L348,35.5z"/><path fill="#FFFFFF" d="M350.4,32.6h15.7v6.2h-3.6v-2.1h-2v12l1.4,0.9v2.6h-7.1v-2.6l1.4-0.9v-12h-2v2.1h-3.6V32.6z"/><path fill="#FFFFFF" d="M381.4,49.6v2.6h-6.8v-2.6l1.3-0.8l-0.8-2.7h-4.5l-0.9,2.7l1.3,0.8v2.6h-6.5v-2.5l1.3-1l4.7-15.3l0.2-0.7h4.5 l4.7,15.9L381.4,49.6z M374,42.4l-1.1-3.9l-1.2,3.9H374z"/><path fill="#FFFFFF" d="M379.7,32.6h15.7v6.2h-3.6v-2.1h-2v12l1.4,0.9v2.6H384v-2.6l1.4-0.9v-12h-2v2.1h-3.6V32.6z"/><path fill="#FFFFFF" d="M397.6,32.6h14.2v6.1h-4.4v-2.1h-4.1v3.7h4.7v3.7h-4.7v4.1h4.1v-1.4h4.4v5.4h-14.2v-2.6l1.4-0.9V36.2l-1.4-0.9 V32.6z"/><path fill="#FFFFFF" d="M434.1,32.6h6.9v2.7l-1.6,0.9v12.7l-2.7,2.9l-0.3,0.3h-6.9l-3-3.2V36.2l-1.4-0.9v-2.6h6.6v2.5L431,36v11.6 l0.5,0.5h3l0.5-0.5V36l-0.9-0.9V32.6z"/><path fill="#FFFFFF" d="M450.7,49.5v2.6h-6.6v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h5.9l5.7,10.8v-7.3l-1.2-0.9v-2.6h6.4v2.6l-1.3,0.9v16 h-4.1l-6.2-11.9v8.3L450.7,49.5z"/><path fill="#FFFFFF" d="M471.2,52.1H464v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#FFFFFF" d="M483.3,32.6h7.4v2.7l-2,1L484,52.1h-3.8l-4.9-15.9l-1.8-1v-2.7h7.1v2.6l-1.2,0.8l2.6,8.5l2.6-8.5l-1.3-0.8 V32.6z"/><path fill="#FFFFFF" d="M492.8,32.6h14.2v6.1h-4.4v-2.1h-4.1v3.7h4.7v3.7h-4.7v4.1h4.1v-1.4h4.4v5.4h-14.2v-2.6l1.4-0.9V36.2l-1.4-0.9 V32.6z"/><path fill="#FFFFFF" d="M525.7,49.6v2.5h-6.5v-2.6l0.9-0.7l-2-4.5h-2.2v4.3l1,0.9v2.5h-6.7v-2.6l1.3-0.9V36.1l-1.3-0.9v-2.6h11l3,3.2 v5.4l-2,2.1l2.3,5.2L525.7,49.6z M519.8,37.1l-0.6-0.5h-3.3v3.8h3.2l0.6-0.7V37.1z"/><path fill="#FFFFFF" d="M540.8,35.5l0.3,0.3V38h-4.4v-0.9l-0.5-0.5h-3l-0.5,0.5v2.8l0.1,0.1h6.1l2.1,2.2l0.3,0.3v6.3l-3,3.3h-6.9 l-2.7-3.1l-0.2-0.3v-2.7h4.4v1.5l0.6,0.7h2.9l0.6-0.7v-3.8l-0.1-0.1h-6.2l-2.2-2.6v-5.3l2.6-2.9l0.3-0.3h7L540.8,35.5z"/><path fill="#FFFFFF" d="M551.3,52.1h-7.2v-2.6l1.4-0.9V36.2l-1.4-0.9v-2.6h7.2v2.6l-1.4,0.9v12.5l1.4,0.9V52.1z"/><path fill="#FFFFFF" d="M553.5,32.6h15.7v6.2h-3.6v-2.1h-2v12l1.4,0.9v2.6h-7.1v-2.6l1.4-0.9v-12h-2v2.1h-3.6V32.6z"/><path fill="#FFFFFF" d="M580.4,32.6h6.4v2.5l-1.3,1.1l-4.3,8.5v3.9l1.4,0.9v2.6h-7.1v-2.6l1.3-0.9v-3.9l-4.3-8.5l-1.2-1.1v-2.5h6.3 v2.5l-0.8,0.7l2.2,4.2l2.1-4.2l-0.8-0.7V32.6z"/></g><g><polyline fill="#FFFFFF" points="144.4,17.7 144.4,98.6 147.1,98.6 147.1,17.7 "/></g><g><path fill="#FFFFFF" d="M593.8,45.3v1.1h-2.2v5.7h-1.4v-5.7h-2.2v-1.1H593.8z M601.1,52.1l-0.3-4c0-0.5,0-1.2,0-1.9h-0.1 c-0.2,0.6-0.4,1.4-0.6,2L599,52h-1.4l-1.2-3.9c-0.1-0.5-0.3-1.3-0.5-1.9h-0.1c0,0.6,0,1.3-0.1,1.9l-0.2,4h-1.3l0.5-6.8h2l1.2,3.3 c0.1,0.5,0.3,1,0.5,1.7h0c0.2-0.6,0.3-1.2,0.5-1.7l1.2-3.4h2l0.5,6.8H601.1z"/></g></svg></a>
       <p class="note">Josh Maples, Department of Agricultural Economics, MSU Extension. <a href="mailto:josh.maples@msstate.edu">josh.maples@msstate.edu</a>. <span id="foot-gen"></span></p>
@@ -1222,7 +1289,13 @@ details.method .card { margin-top: 10px; }
   // the region choice's order (11/24/2026): largest to smallest by negotiated cash cattle sold this year
   const REG_ORDER = ["us", "5area", "ne", "iamn", "sc"];
   const regsInOrder = () => [...REG_ORDER.map(id => regById(id)).filter(Boolean), ...FED.regions.filter(r => !REG_ORDER.includes(r.id))];
-  function setRegion(id) { S.region = id; store.set("region", S.region); S.f1 = S.region; writeAddr(); render(); }
+  function setRegion(id) {
+    S.region = id; store.set("region", S.region); S.f1 = S.region;
+    // Home Screen (HOME_SCREEN_STANDARD.md, 11/2026): a new manifest link for this region (Android reads it)
+    { const ml = document.querySelector('link[rel="manifest"]'), want = `manifest-${id}.webmanifest`;
+      if (ml && ml.getAttribute("href") !== want) { const nl = document.createElement("link"); nl.rel = "manifest"; nl.href = want; ml.replaceWith(nl); } }
+    writeAddr(); render();
+  }
   function regionControls() {
     const host = $("#region-seg");
     host.replaceChildren(...regsInOrder().map(r => {
@@ -1949,11 +2022,96 @@ details.method .card { margin-top: 10px; }
 
   // first view: a ?region= or #tab in the link wins over what this viewer last used (ADDRESS_STANDARD.md rule 4)
   let q0 = null; try { q0 = new URLSearchParams(location.search); } catch (e) { /* no query */ }
-  const qr = q0 && q0.get("region"), LINKED = !!qr;
+  // Opened from the Home Screen (HOME_SCREEN_STANDARD.md, 11/2026), the ?region= is the icon's own start address, fixed
+  // when it was added, not a shared link: once the app has a region of its own (picked in the app), that one opens.
+  const FROM_HOME = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  const homeRegion = FROM_HOME ? store.get("region") : null;
+  const qr = homeRegion ? null : q0 && q0.get("region"), LINKED = !!qr;
   if (qr) { S.region = qr.toLowerCase(); LINK_REGION = qr; } else if (store.get("region")) S.region = store.get("region");
   const saved = store.get("tab");
   S.tab = hashTab((location.hash || "").slice(1)) || (!LINKED && VIEWS[saved] ? saved : "fweek");
   render();
+})();
+
+// "New data is out" (HOME_SCREEN_STANDARD.md, the project lead, 11/2026). A page left open (a Home Screen app above all:
+// iPhone often shows it from memory instead of reloading) can sit on old numbers for days. When the visitor comes back
+// after 10 minutes or more away, the page fetches data/stamp.json, a fingerprint of the data the export writes; if it
+// differs from the one at load, a note offers Refresh. It never reloads by itself, so nothing typed is lost.
+(() => {
+  const note = document.getElementById("fresh"); if (!note) return;
+  const AWAY = 10 * 60 * 1000;
+  const stamp = () => fetch("data/stamp.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => j && j.data).catch(() => null);
+  let base = null, hiddenAt = null;
+  stamp().then(v => { base = v; });
+  document.getElementById("fresh-go").addEventListener("click", () => location.reload());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+    if (hiddenAt === null || Date.now() - hiddenAt < AWAY || !base) return;
+    hiddenAt = null;
+    stamp().then(now => { if (now && now !== base) note.hidden = false; });
+  });
+})();
+
+// "Add this app to your phone" (HOME_SCREEN_STANDARD.md, the project lead, 11/2026). On a phone or tablet the tip shows from
+// the first visit until it has shown on three visits or the visitor closes it; never on a computer, never once the page is
+// opened from the Home Screen. A visit is one browser session (reloads don't count). Remembered under this tool's own key,
+// since the tools share one web address and one tool's choice must not hide another's tip. Inside Facebook, the Google
+// app and similar apps, whose browsers can't add to the Home Screen, it says to open the page in Safari or Chrome first. On Android, when
+// Chrome offers to install the page, the tip gets a button that opens Chrome's own prompt.
+(() => {
+  const box = document.getElementById("a2hs"); if (!box) return;
+  const KEY = "livecattle.homescreen", MAX = 3;
+  const ua = navigator.userAgent || "";
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua);
+  const standalone = navigator.standalone === true || ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia(`(display-mode: ${m})`).matches);
+  if (!(ios || android) || standalone) return;
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|Snapchat|TikTok|musical_ly|Line\/|GSA\/|; wv\)/.test(ua) || (ios && !/Safari\//.test(ua));
+  let st = { visits: 0, closed: false };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { /* private window: nothing remembered */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private window */ } };
+  let fresh = true;
+  try { fresh = !sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) { /* counts each load */ }
+  if (st.closed) return;
+  if (fresh) { st.visits += 1; save(); }
+  if (st.visits > MAX) return;
+  const lead = document.getElementById("a2hs-lead"), how = document.getElementById("a2hs-how"),
+        steps = document.getElementById("a2hs-steps"), add = document.getElementById("a2hs-add");
+  // the buttons drawn as they look on screen (the project lead: show the button, don't describe it): current Safari's
+  // three-line button in the address bar, Share, and Chrome's three dots. A drawn button that stands in for words has a
+  // spoken name (role=img); Share's icon only repeats the word beside it, so screen readers skip it.
+  const SHARE = '<span class="hs-key" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M8 7l4-4 4 4M7 10H5v11h14V10h-2"/></svg></span>', DOTS = '<span class="hs-key" role="img" aria-label="the three-dot button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></span>', LINES = '<span class="hs-key" role="img" aria-label="the three-line button"><svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7H20M4 12H16M4 17H11"/></svg></span>';
+  if (inApp) {
+    lead.textContent = `To add this app to your phone, open this page in ${ios ? "Safari" : "Chrome"} first.`;
+    how.hidden = true;
+  } else if (ios) {
+    const safari = !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    steps.innerHTML = (safari
+      ? `<li>Tap ${LINES} in Safari's address bar.
+           <span class="a2hs-old">Older iPhones: tap Share ${SHARE} at the bottom of the screen instead, then go to step 3.</span></li>
+         <li>Tap Share ${SHARE}.</li>`
+      : `<li>Tap the Share button ${SHARE} in the address bar or the menu.</li>`) +
+      "<li>Tap Add to Home Screen. If you don't see it, tap View More first, or scroll down.</li><li>Tap Add.</li>";
+  } else {
+    steps.innerHTML = `<li>Tap ${DOTS} at the top right of Chrome.</li><li>Tap Add to Home screen or Install app.</li><li>Tap Add or Install.</li>`;
+  }
+  const done = () => { st.closed = true; save(); box.hidden = true; };
+  how.addEventListener("click", () => {
+    const open = steps.hidden; steps.hidden = !open;
+    how.setAttribute("aria-expanded", String(open)); how.textContent = open ? "Hide the steps" : "Show me how";
+  });
+  document.getElementById("a2hs-close").addEventListener("click", () => {
+    done(); const m = document.getElementById("main"); if (m) m.focus({ preventScroll: true });
+  });
+  let offer = null;   // Chrome's install prompt, when it offers one
+  window.addEventListener("beforeinstallprompt", e => { if (inApp) return; e.preventDefault(); offer = e; add.hidden = false; });
+  add.addEventListener("click", async () => {
+    if (!offer) return;
+    const o = offer; offer = null; add.hidden = true;
+    try { o.prompt(); const c = await o.userChoice; if (c && c.outcome === "accepted") done(); } catch (e) { /* the steps still show how */ }
+  });
+  window.addEventListener("appinstalled", done);
+  box.hidden = false;
 })();
 
 // Links between the MSU Extension tools (11/2026; ADDRESS_STANDARD.md). "Share this view" opens the phone's
@@ -2025,6 +2183,18 @@ details.method .card { margin-top: 10px; }
     if (e.target.closest("#share-view")) count(`${tool}: share`);
     if (e.target.closest(".cs-btn")) count(`${tool}: share chart`);
   });
+  // opened from the Home Screen (HOME_SCREEN_STANDARD.md, 11/2026): one event per launch, once the counter has loaded
+  // (it loads after the page; give up after 10 seconds), so the project lead can see whether people use the icons
+  const fromHome = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  let firstOpen = true;
+  try { firstOpen = !sessionStorage.getItem(`${tool}.homeopen`); sessionStorage.setItem(`${tool}.homeopen`, "1"); } catch (e) { /* counts each load */ }
+  if (fromHome && firstOpen) {
+    let tries = 0;
+    const wait = setInterval(() => {
+      if (window.goatcounter && window.goatcounter.count) { clearInterval(wait); count(`${tool}: Home Screen open`); }
+      else if (++tries > 40) clearInterval(wait);
+    }, 250);
+  }
 })();
 </script>
 </body>
