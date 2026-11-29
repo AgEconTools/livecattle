@@ -367,6 +367,7 @@ details.calc#keep-calc { max-width: none; }
 .chart .vlab { fill: var(--ink); font-weight: 700; }
 .chart .hit { fill: transparent; cursor: pointer; }
 .chart text.sm { font-size: 11px; }
+.chart text.callout { font-size: 15px; }   /* the picture's one price label (the project lead, 11/28/2026) */
 .sqkey { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
 .wkey { display: inline-block; width: 2px; height: 14px; background: var(--ink-2); }
 /* Share this chart (11/25/2026; Cattle Auction Prices' design): the button under each chart and the picture's panel */
@@ -1014,7 +1015,11 @@ details.method .card { margin-top: 10px; }
     // Share this chart: the same chart again at the picture's size, with the full axis ticks and end labels a phone drops
     // (x.all, endFull); minHeight keeps room for many end labels (Boxed beef since 2010)
     host._redraw = (h, ht) => lineChart(h, { ...cfg, height: Math.max(ht || cfg.height || 0, cfg.minHeight || 0) || undefined,
-      x: { ...cfg.x, ticks: cfg.x.all || cfg.x.ticks }, series: cfg.series.map(s => s.endFull ? { ...s, end: s.endFull } : s) });
+      x: { ...cfg.x, ticks: cfg.x.all || cfg.x.ticks },
+      // the picture drops the end labels, which squeezed the chart (the project lead, 11/28/2026, as on cattle prices); the
+      // legend names the lines, and the year charts label this year's latest value (cfg.callout)
+      endLabels: false, shot: true,
+      series: cfg.series.map(s => s.endFull ? { ...s, end: s.endFull } : s) });
     const B = cfg.band ? cfg.band.pts : [];
     let ylo = Math.min(...all.map(p => p.y), ...B.map(p => p.lo)), yhi = Math.max(...all.map(p => p.y), ...B.map(p => p.hi));
     if (cfg.marker && cfg.marker.y != null) { ylo = Math.min(ylo, cfg.marker.y); yhi = Math.max(yhi, cfg.marker.y); }
@@ -1022,6 +1027,12 @@ details.method .card { margin-top: 10px; }
     if (cfg.minSpan) { const mid = (ylo + yhi) / 2, need = Math.abs(mid) * cfg.minSpan;
       if (yhi - ylo < need) { ylo = mid - need / 2; yhi = mid + need / 2; } }
     const pad = (yhi - ylo) * 0.08 || 10; ylo -= pad; yhi += pad;
+    // the picture's value label needs room above this year's latest point when that point sits near the top (the project
+    // lead, 11/28/2026: a 1,625 lb weight put the label above the chart): the axis reaches high enough for leader and label
+    if (cfg.shot && cfg.callout && cfg.series[0] && cfg.series[0].pts.length) {
+      const top = cfg.series[0].pts[cfg.series[0].pts.length - 1].y, per = (yhi - ylo) / Math.max(1, H - m.t - m.b);
+      if (yhi - top < 58 * per) yhi = top + 58 * per;
+    }
     if (cfg.floor != null) ylo = Math.max(ylo, cfg.floor);        // the axis starts there (break-evens: $0; review, build 68)
     const { ticks } = niceTicks(ylo, yhi, small ? 4 : 5);
     ylo = Math.min(ylo, ticks[0]); yhi = Math.max(yhi, ticks[ticks.length - 1]);
@@ -1092,6 +1103,26 @@ details.method .card { margin-top: 10px; }
       const t1 = svgEl("text", { x: lx, y: e.y - 2, class: "endlab" }); t1.textContent = e.t;
       const t2 = svgEl("text", { x: lx, y: e.y + 13 }); t2.textContent = e.v;
       svg.append(t1, t2);
+    }
+    // the picture's one label: the first line's latest point, its week (or month) over its price, on a short leader,
+    // above or below the dot, whichever side the other lines leave more room on, and to the dot's left past mid-chart
+    const s0 = cfg.series[0];
+    if (cfg.shot && cfg.callout && s0 && s0.pts.length) {
+      const p = s0.pts[s0.pts.length - 1], cx = X(p.x), cy = Y(p.y), left = cx > (m.l + W - m.r) / 2;
+      const t1s = cfg.xlab(p.x), t2s = cfg.yfmt(p.y, true), tw = Math.max(t1s.length * 6.4, t2s.length * 8.6) + 6;
+      const x0 = left ? cx - tw : cx - 8, x1 = left ? cx + 8 : cx + tw, LEAD = 16, BOX = 34;
+      const near = cfg.series.flatMap(s => s.pts.filter(q => q !== p).map(q => ({ x: X(q.x), y: Y(q.y) })))
+        .filter(q => q.x >= x0 && q.x <= x1);
+      const room = up => Math.min(up ? cy - m.t : H - m.b - cy,
+        ...near.filter(q => up ? q.y < cy - 6 : q.y > cy + 6).map(q => Math.abs(q.y - cy)));
+      const up = room(true) >= LEAD + BOX + 4 || room(true) >= room(false);
+      const ly = up ? cy - 8 - LEAD : cy + 8 + LEAD, tx = left ? cx + 4 : cx - 4, anchor = left ? "end" : "start";
+      svg.append(svgEl("path", { class: "s" + s0.cls, "stroke-width": 1.2, d: `M${cx},${up ? cy - 7 : cy + 7} V${ly}` }));
+      // a white outline behind the label's text, so a line passing behind it can't cross the numbers (the project lead, 11/28/2026)
+      const HALO = { "paint-order": "stroke", stroke: "#ffffff", "stroke-width": 5, "stroke-linejoin": "round" };
+      const a = svgEl("text", { x: tx, y: up ? ly - 20 : ly + 13, "text-anchor": anchor, class: "sm", ...HALO }); a.textContent = t1s;
+      const b = svgEl("text", { x: tx, y: up ? ly - 4 : ly + 29, "text-anchor": anchor, class: "endlab callout f" + s0.cls, ...HALO }); b.textContent = t2s;
+      svg.append(a, b);
     }
     // hover / tap layer
     const xs = [...new Set(all.map(p => p.x))].sort((a, b) => a - b);
@@ -1242,7 +1273,7 @@ details.method .card { margin-top: 10px; }
     $(`#${pre}-legend`).replaceChildren(...series.map(s => el("li", {}, [el("span", { class: `key k${s.cls}${s.dash ? " dash" : ""}` }), el("span", { text: s.name })])));
     const thinT = lineChart($(`#${pre}-chart`), {
       series, x: { min: 0, max: 365, ticks: window.innerWidth < 520 ? ticks.filter((_, i) => i % 2 === 0) : ticks, all: ticks },
-      gap: weekly ? 20 : 45, endLabels: true, yfmt, minSpan: ago.length ? null : 0.1,
+      gap: weekly ? 20 : 45, endLabels: true, callout: true, yfmt, minSpan: ago.length ? null : 0.1,
       // weekly points are labeled by the week's Friday; the week starts that Monday
       xlab: x => { const d = new Date(Date.UTC(yr, 0, 1) + (weekly ? x - 4 : x) * 864e5); return weekly ? `Week of ${MON[d.getUTCMonth()]} ${d.getUTCDate()}` : MON_FULL[d.getUTCMonth()]; },
       xname: weekly ? "Week" : "Month", aria });
@@ -1742,46 +1773,45 @@ details.method .card { margin-top: 10px; }
     [...new Set([S.f1, S.f2, S.f3].filter(Boolean))].map(regById).filter(x => x && x.since)
       .forEach(x => notes.push(`${x.name}: reported only since ${day(x.since, true)}.`));
     if (beef) notes.push("The cutout is what a carcass's beef brings sold in boxes, not what packers paid for cattle; the gap is not a packer margin.");
-    return { title: solo ? `${fedWhat()} price, ${names[0] || reg().name}: the past ${weekly ? "year" : "5 years"}`
-        : `${fedWhat()} prices${beef ? " and boxed beef" : ""}: ${andList(names)}, the past ${weekly ? "year" : "5 years"}`,
-      sub: `Negotiated cash, ${BASIS_SUB[S.fbasis]}, $/cwt. ${weekly ? "Weekly weighted average, the past 52 weeks." :
-        "Monthly average of the weeks, weighted by head, the past 5 years."}`, notes };
+    // short titles and subtitles (the project lead, 11/28/2026): the title names what and where; the subtitle the basis,
+    // how often, the unit and the period; method and caveats stay in the notes
+    return { title: solo ? `${fedWhat()} price, ${names[0] || reg().name}` : `${fedWhat()} prices${beef ? " and boxed beef" : ""}: ${andList(names)}`,
+      sub: `Negotiated cash, ${weekly ? "weekly average, $/cwt, the past 52 weeks" : "monthly average, $/cwt, the past 5 years"}`, notes };
   };
   // one title rule per chart, keyed by chart id; a new chart needs one (tools/check_fedcattle.py)
   const SHARE_SPECS = {
     "fvol-chart": () => { const Y = FED.sales.ytd, base = FED.meta.base_years;
-      return { title: `Fed cattle delivered to packers each week, national: ${Y.year} vs. ${Y.year - 1} and the ${base} average`,
-        sub: "Fed steers and heifers delivered to packers that report to USDA, every purchase type, domestic and imported. Head each week, by week of the year.",
+      return { title: "Fed cattle delivered to packers, national",
+        sub: `Head per week, domestic and imported, ${Y.year} vs. ${Y.year - 1} and the ${base} average`,
         note: "Holiday weeks run low, so each year's holiday weeks (New Year's, Memorial Day, July 4, Labor Day, Thanksgiving and Christmas) are lined up with this year's." }; },
-    "fsales-chart": () => { const M = FED.sales.monthly, a = M[0][0], b = M[M.length - 1][0], mo = s => `${MON_FULL[+s.slice(5) - 1]} ${s.slice(0, 4)}`;
-      return { title: "How fed cattle were bought, national: each purchase type's share by month",
-        sub: `Share of fed steers and heifers delivered to packers that report to USDA, domestic and imported, ${mo(a)} to ${mo(b)}, %.`,
+    "fsales-chart": () => { const M = FED.sales.monthly, a = M[0][0], mo = s => `${MON[+s.slice(5) - 1]} ${s.slice(0, 4)}`;
+      return { title: "How fed cattle were bought, national",
+        sub: `Share of head by purchase type, domestic and imported, monthly since ${mo(a)}`,
         note: "October 2013 is missing (the federal government shutdown). The latest month can be partial." }; },
     "ftrend-chart": () => { const r = reg(), g = r.years[`${S.fcls}.${S.fbasis}`], base = FED.meta.base_years, hist = g && g.ago.length;
-      return { title: `${fedWhat()} price, ${r.name}: ${g.year}${hist ? " vs. recent years" : ""}`,
-        sub: `Negotiated cash, ${BASIS_SUB[S.fbasis]}. USDA's weekly weighted average, $/cwt` +
-          (hist ? `: this year, last year and the ${base} average.` : `, since the report began (trading on ${day(r.since, true)}).`) }; },
+      return { title: `${fedWhat()} price, ${r.name}`,
+        sub: `Negotiated cash, weekly average, $/cwt, ` + (hist ? `${g.year} vs. recent years` : `since the report began ${day(r.since, true)}`) }; },
     "fweight-chart": () => { const r = reg(), g = r.wyears[`${S.fcls}.${S.fbasis}`], base = FED.meta.base_years, hist = g && g.ago.length;
       const live = S.fbasis === "live";
-      return { title: `Fed ${one(clsT(S.fcls))} average ${live ? "live" : "carcass"} weight, ${r.name}: ${g.year}${hist ? " vs. recent years" : ""}`,
-        sub: `Negotiated cash ${clsT(S.fcls).toLowerCase()}, USDA's weekly weighted average ${live ? "live weight at the feedlot" : "carcass (dressed) weight"}, lb` +
-          (hist ? `: this year, last year and the ${base} average.` : `, since the report began (trading on ${day(r.since, true)}).`) }; },
+      return { title: `Fed ${one(clsT(S.fcls))} average ${live ? "live" : "carcass"} weight, ${r.name}`,
+        sub: `Negotiated cash ${clsT(S.fcls).toLowerCase()}, weekly average, ` + (hist ? `${g.year} vs. recent years` : `since the report began ${day(r.since, true)}`) }; },
     "fseason-chart": () => { const r = reg(), sea = r.season[`${S.fcls}.${S.fbasis}`], y = sea.years, yy = `${y[0]}-${y[y.length - 1]}`;
       return { title: `Seasonal price pattern, fed ${clsT(S.fcls).toLowerCase()} (${basisT(S.fbasis)}), ${r.name}`,
-        sub: `How far each month's negotiated cash price usually runs above or below the average of the 12 months around it, ${yy}.`,
+        sub: `Each month vs. its 12-month average, ${yy}`,
         note: "Thin lines on each bar show the lowest and highest year.", source: `Source: USDA-AMS. Monthly prices, ${yy}.` }; },
     "fcmp-week": () => cmpShot(true),
     "fcmp-month": () => cmpShot(false),
     "beefy-chart": () => {
       const k = S.bkind, g = FED.beef.years[k][S.bprimal], base = FED.meta.base_years, last = g.cur[g.cur.length - 1][0];
       const pn = S.bprimal === "cutout" ? "cutout value" : `${PRIMALS.find(([v]) => v === S.bprimal)[1].toLowerCase()} primal value`;
-      return { title: `${k === "spread" ? `Choice-Select spread, ${pn.replace(/ value$/, "")}` : `${cap(k)} ${pn}`}, national: ${g.year} vs. recent years`,
-        sub: `USDA's daily boxed beef values, 600-900 lb carcasses, averaged by week (finished weeks only), $/cwt: this year, last year and the ${base} average.`,
+      return { title: `${k === "spread" ? `Choice-Select spread, ${pn.replace(/ value$/, "")}` : `${cap(k)} ${pn}`}, national`,
+        sub: `Weekly average, $/cwt, ${g.year} vs. recent years`,
         source: shotSource(`Through the week of ${weekOf(`${g.year}-${last}`)}, ${g.year}.`) }; },
     "beefh-chart": () => {
       const names = PRIMALS.filter(([p]) => S.hprimals.includes(p)).map(([, t]) => t === "Cutout value" ? "cutout" : t.toLowerCase());
-      return { title: `${S.hgrade === "select" ? "Select" : "Choice"} boxed beef values since 2010, national: ${andList(names)}`,
-        sub: "USDA's daily values, 600-900 lb carcasses, averaged by month (the latest month can be partial), $/cwt.",
+      return { title: `${S.hgrade === "select" ? "Select" : "Choice"} boxed beef values, national`,
+        sub: "Monthly since 2010, $/cwt",
+        note: "The latest month can be partial.",
         source: shotSource(`Through ${day(FED.meta.cutout_through, true)}.`) }; },
   };
   // the light theme's colors (the plain :root rules, outside the dark-mode ones), set on the chart drawn for the picture
@@ -1827,6 +1857,24 @@ details.method .card { margin-top: 10px; }
     const { W, PAD, SCALE } = SHOT, IW = W - 2 * PAD, T = lightTokens();
     await Promise.all(["700 22px Bitter", '400 14px "Public Sans"', '600 14px "Public Sans"'].map(f => document.fonts.load(f))).catch(() => {});
     const parts = [], fam = { title: "Bitter, Georgia, serif", body: '"Public Sans", Arial, sans-serif' };
+    // a picture's title in title case (the project lead, 11/28/2026), AP style: every word capitalized but articles, conjunctions and
+    // prepositions of three letters or fewer and "vs.", unless first, last or after a colon; each part of a hyphenated word
+    // ("Break-Even"); numbers, units ("500-600 lb", "550-lb", "$/cwt") and words already capitalized ("USDA") as they are
+    const TC_SMALL = new Set(["a", "an", "the", "and", "but", "or", "nor", "for", "so", "yet", "as", "at", "by", "in", "of", "off", "on", "per", "to", "up", "via", "vs.", "vs"]);
+    const TC_UNIT = new Set(["lb", "cwt", "head"]);
+    const titleCase = t => {
+      const w = String(t).split(" ");
+      return w.map((word, i) => {
+        const bare = word.replace(/^[("'#$/]+/, "").replace(/[)"',:;.?!]+$/, "").toLowerCase();
+        const edge = i === 0 || i === w.length - 1 || /:$/.test(w[i - 1] || "");
+        if (!edge && TC_SMALL.has(bare)) return word.toLowerCase();
+        return word.split("-").map(part => {
+          const k = part.replace(/^[("'#$/]+/, "").replace(/[)"',:;.?!]+$/, "").toLowerCase();
+          if (/\d/.test(part) || TC_UNIT.has(k)) return part;
+          return part.replace(/[a-z]/i, c => c.toUpperCase());
+        }).join("-");
+      }).join(" ");
+    };
     const lines = (key, text, y, color, weight) => {
       const [font, size, lh] = SHOT_FONT[key];
       for (const ln of wrapText(text, font, IW)) {
@@ -1836,7 +1884,7 @@ details.method .card { margin-top: 10px; }
       return y;
     };
     let y = PAD;
-    y = lines("title", spec.title, y, T["--ink"], 700) + 2;
+    y = lines("title", titleCase(spec.title), y, T["--ink"], 700) + 2;
     y = lines("sub", spec.sub, y, T["--ink-2"], 400) + 8;
     // the legend, from the one on the page: lines (solid, dashed, dotted, four colors) and the few-sales circle, in the light colors
     const leg = host.parentElement.querySelector(":scope > ul.legend");
@@ -1939,7 +1987,7 @@ details.method .card { margin-top: 10px; }
     const dl = act("Download", () => { const a = el("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove(); });
     const coarse = matchMedia("(pointer: coarse)").matches;
     const acts = (coarse ? [share, dl, copy] : [copy, dl, share]).filter(Boolean);
-    panel.replaceChildren(el("img", { class: "cs-img", src: url, alt: `${spec.title}. ${spec.sub}` }),
+    panel.replaceChildren(el("img", { class: "cs-img", src: url, alt: `${spec.title}. ${spec.sub}${/[.!?]$/.test(spec.sub) ? "" : "."}` }),
       el("div", { class: "cs-acts" }, [...acts, act("Close", () => { close(); btn.focus(); })]),
       el("p", { class: "note cs-hint", text: coarse ? "Or press and hold the picture to save or copy it." : "Or right-click the picture to copy or save it." }), msg);
     panel.hidden = false; btn.setAttribute("aria-expanded", "true");
