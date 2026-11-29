@@ -92,8 +92,8 @@
 img { max-width: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body);
        -webkit-font-smoothing: antialiased; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
-               z-index: 10; background: var(--bg); }
+.topbar { position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+               z-index: 10; background: var(--accent); }   /* maroon behind the clock (11/28/2026); see the note at the end of this style block */
 .wrap { max-width: 1040px; margin: 0 auto;
         padding-left: max(16px, env(safe-area-inset-left, 0px));
         padding-right: max(16px, env(safe-area-inset-right, 0px)); }
@@ -588,10 +588,20 @@ details.method .card { margin-top: 10px; }
 }
 
 [hidden] { display: none !important; }
+/* The area behind the clock (11/28/2026): Safari paints it from a fixed element at the top of the page, if there is one,
+   else from the body background (the light page color, which it blurred into the maroon header on the project
+   lead's iPhone). It skips ::before and anything 1px tall, so .topbar is a real element at least 6px tall on
+   touch screens, and the sticky tabs stop under it. Desktop is unchanged. */
+@media (pointer: coarse) {
+  .topbar { height: max(6px, env(safe-area-inset-top, 0px)); }
+  .tabs { top: max(6px, env(safe-area-inset-top, 0px)); }
+}
+@media print { .topbar { display: none; } }
 </style>
 </head>
 <body>
 
+<div class="topbar" aria-hidden="true"></div>
 <header class="mast">
   <div class="wrap">
     <div>
